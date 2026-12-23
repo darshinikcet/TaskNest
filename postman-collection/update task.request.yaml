@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/api/tasks/6b2b5a5837135d1a7177ae4d
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"status\": \"In Progress\",\r
+
+    \    \"priority\": \"Medium\"\r
+
+    }"
+order: 3000

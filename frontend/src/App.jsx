@@ -1,66 +1,394 @@
 
+import { useEffect, useState } from 'react';
+import API from './services/api';
 import './App.css';
 
 function App() {
-  return (
-    <div className="app">
-      <aside className="sidebar">
-        <h2>TaskNest</h2>
+    const [tasks, setTasks] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-        <nav>
-          <p className="active">Dashboard</p>
-          <p>My Tasks</p>
-          <p>Completed</p>
-        </nav>
-      </aside>
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [priority, setPriority] = useState('Medium');
+    const [status, setStatus] = useState('Pending');
+    const [dueDate, setDueDate] = useState('');
 
-      <main className="main">
-        <header>
-          <div>
-            <h1>Welcome to TaskNest!</h1>
-            <p>Organize your tasks and achieve your goals.</p>
-          </div>
-          <button>+ Add Task</button>
-        </header>
+    const [editId, setEditId] = useState(null);
 
-        <section className="cards">
-          <div className="card">
-            <h3>Total Tasks</h3>
-            <h1>12</h1>
-          </div>
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [priorityFilter, setPriorityFilter] = useState('All');
+    const [sort, setSort] = useState('newest');
 
-          <div className="card">
-            <h3>Pending Tasks</h3>
-            <h1>5</h1>
-          </div>
+    const fetchTasks = async () => {
+        try {
+            const response = await API.get('/tasks');
+            setTasks(response.data);
+        } catch (error) {
+            console.log('Error fetching tasks:', error);
+            alert('Unable to load tasks. Please check the backend server.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-          <div className="card">
-            <h3>Completed Tasks</h3>
-            <h1>7</h1>
-          </div>
-        </section>
+    useEffect(() => {
+        fetchTasks();
+    }, []);
 
-        <section className="tasks">
-          <h2>Recent Tasks</h2>
+    const clearForm = () => {
+        setTitle('');
+        setDescription('');
+        setPriority('Medium');
+        setStatus('Pending');
+        setDueDate('');
+        setEditId(null);
+    };
 
-          <div className="task">
-            <span>Complete MongoDB Project</span>
-            <span className="pending">Pending</span>
-          </div>
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-          <div className="task">
-            <span>Prepare Assignment</span>
-            <span className="completed">Completed</span>
-          </div>
+        if (!title.trim()) {
+            alert('Please enter a task title');
+            return;
+        }
 
-          <div className="task">
-            <span>Study JavaScript</span>
-            <span className="pending">Pending</span>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
+        const taskData = {
+            title,
+            description,
+            priority,
+            status,
+            dueDate: dueDate || undefined
+        };
+
+        try {
+            if (editId) {
+                await API.patch(`/tasks/${editId}`, taskData);
+                alert('Task updated successfully');
+            } else {
+                await API.post('/tasks', taskData);
+                alert('Task added successfully');
+            }
+
+            clearForm();
+            fetchTasks();
+        } catch (error) {
+            console.log('Error saving task:', error);
+            alert(error.response?.data?.message || 'Unable to save task');
+        }
+    };
+
+    const editTask = (task) => {
+        setTitle(task.title);
+        setDescription(task.description || '');
+        setPriority(task.priority);
+        setStatus(task.status);
+        setDueDate(
+            task.dueDate
+                ? new Date(task.dueDate).toISOString().split('T')[0]
+                : ''
+        );
+        setEditId(task._id);
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    };
+
+    const deleteTask = async (id) => {
+        const confirmDelete = window.confirm(
+            'Are you sure you want to delete this task?'
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+            await API.delete(`/tasks/${id}`);
+            alert('Task deleted successfully');
+            fetchTasks();
+        } catch (error) {
+            console.log('Error deleting task:', error);
+            alert('Unable to delete task');
+        }
+    };
+
+    const filteredTasks = tasks
+        .filter((task) => {
+            const matchesSearch = task.title
+                .toLowerCase()
+                .includes(search.toLowerCase());
+
+            const matchesStatus =
+                statusFilter === 'All' ||
+                task.status === statusFilter;
+
+            const matchesPriority =
+                priorityFilter === 'All' ||
+                task.priority === priorityFilter;
+
+            return matchesSearch && matchesStatus && matchesPriority;
+        })
+        .sort((a, b) => {
+            if (sort === 'oldest') {
+                return new Date(a.createdAt) - new Date(b.createdAt);
+            }
+
+            if (sort === 'dueDate') {
+                if (!a.dueDate) return 1;
+                if (!b.dueDate) return -1;
+
+                return new Date(a.dueDate) - new Date(b.dueDate);
+            }
+
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+    const totalTasks = tasks.length;
+
+    const pendingTasks = tasks.filter(
+        (task) => task.status === 'Pending'
+    ).length;
+
+    const inProgressTasks = tasks.filter(
+        (task) => task.status === 'In Progress'
+    ).length;
+
+    const completedTasks = tasks.filter(
+        (task) => task.status === 'Completed'
+    ).length;
+
+    return (
+        <div className="app">
+
+            <aside className="sidebar">
+                <h2>TaskNest</h2>
+
+                <nav>
+                    <p>Dashboard</p>
+                    <p>My Tasks</p>
+                    <p>Task Overview</p>
+                </nav>
+
+                <div className="sidebar-footer">
+                    <p>Stay organized. Get things done.</p>
+                </div>
+            </aside>
+
+            <main className="main">
+
+                <header className="welcome">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Manage your tasks and stay productive.</p>
+                    </div>
+                </header>
+
+                <section className="cards">
+
+                    <div className="card">
+                        <h3>Total Tasks</h3>
+                        <h2>{totalTasks}</h2>
+                    </div>
+
+                    <div className="card">
+                        <h3>Pending</h3>
+                        <h2>{pendingTasks}</h2>
+                    </div>
+
+                    <div className="card">
+                        <h3>In Progress</h3>
+                        <h2>{inProgressTasks}</h2>
+                    </div>
+
+                    <div className="card">
+                        <h3>Completed</h3>
+                        <h2>{completedTasks}</h2>
+                    </div>
+
+                </section>
+
+                <section className="form-section">
+                    <h2>{editId ? 'Update Task' : 'Add New Task'}</h2>
+
+                    <form className="task-form" onSubmit={handleSubmit}>
+
+                        <div className="form-group">
+                            <label>Task Title</label>
+                            <input
+                                type="text"
+                                placeholder="Enter task title"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label>Priority</label>
+                            <select
+                                value={priority}
+                                onChange={(e) => setPriority(e.target.value)}
+                            >
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Status</label>
+                            <select
+                                value={status}
+                                onChange={(e) => setStatus(e.target.value)}
+                            >
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Due Date</label>
+                            <input
+                                type="date"
+                                value={dueDate}
+                                onChange={(e) => setDueDate(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group full-width">
+                            <label>Description</label>
+                            <textarea
+                                placeholder="Enter task description"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-buttons full-width">
+                            <button type="submit">
+                                {editId ? 'Update Task' : 'Add Task'}
+                            </button>
+
+                            {editId && (
+                                <button
+                                    type="button"
+                                    className="cancel-btn"
+                                    onClick={clearForm}
+                                >
+                                    Cancel
+                                </button>
+                            )}
+                        </div>
+
+                    </form>
+                </section>
+
+                <section className="tasks-section">
+
+                    <h2>My Tasks</h2>
+
+                    <div className="filters">
+
+                        <input
+                            type="text"
+                            placeholder="Search tasks..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                        >
+                            <option value="All">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+
+                        <select
+                            value={priorityFilter}
+                            onChange={(e) => setPriorityFilter(e.target.value)}
+                        >
+                            <option value="All">All Priorities</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+
+                        <select
+                            value={sort}
+                            onChange={(e) => setSort(e.target.value)}
+                        >
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="dueDate">Due Date</option>
+                        </select>
+
+                    </div>
+
+                    {loading ? (
+                        <p className="message">Loading tasks...</p>
+                    ) : filteredTasks.length === 0 ? (
+                        <p className="message">No tasks found.</p>
+                    ) : (
+
+                        <div className="task-list">
+
+                            {filteredTasks.map((task) => (
+
+                                <div className="task-item" key={task._id}>
+
+                                    <div className="task-heading">
+                                        <h3>{task.title}</h3>
+                                        <span className={`priority ${task.priority.toLowerCase()}`}>
+                                            {task.priority}
+                                        </span>
+                                    </div>
+
+                                    <p>{task.description || 'No description added.'}</p>
+
+                                    <div className="task-details">
+                                        <span>Status: {task.status}</span>
+
+                                        <span>
+                                            Due Date: {
+                                                task.dueDate
+                                                    ? new Date(task.dueDate).toLocaleDateString()
+                                                    : 'Not set'
+                                            }
+                                        </span>
+                                    </div>
+
+                                    <div className="task-actions">
+                                        <button onClick={() => editTask(task)}>
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            className="delete-btn"
+                                            onClick={() => deleteTask(task._id)}
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
+
+                                </div>
+
+                            ))}
+
+                        </div>
+
+                    )}
+
+                </section>
+
+            </main>
+
+        </div>
+    );
 }
 
 export default App;

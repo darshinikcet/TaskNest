@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/api/tasks
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Complete TaskNest Project\",\r
+
+    \    \"description\": \"Finish the student task management system\",\r
+
+    \    \"status\": \"Pending\",\r
+
+    \    \"priority\": \"High\",\r
+
+    \    \"dueDate\": \"2026-12-27\"\r
+
+    }\r\n"
+order: 1000
