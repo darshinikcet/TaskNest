@@ -2,29 +2,36 @@
 
 ## Project Overview
 
-TaskNest is a Student Task Management System developed to help students organize their daily activities, manage assignments and track their progress.
+TaskNest is a simple and user-friendly task management application developed to help students organize their daily tasks, manage priorities, and track their progress.
 
-The application allows users to create, view, update and delete tasks. It also provides task searching, filtering and sorting features.
+Users can create, view, update, and delete tasks. They can also organize tasks based on their status, priority, and due date.
+
+## Live Demo
+
+- **Frontend:** https://tasknest-frontend-drbr.onrender.com
+- **Backend API:** https://tasknest-backend-jfmn.onrender.com
 
 ## Technologies Used
 
-**Frontend**
+### Frontend
 - React.js
+- JavaScript
 - HTML
 - CSS
-- JavaScript
 - Axios
 
-**Backend**
+### Backend
 - Node.js
 - Express.js
 - MongoDB
 - Mongoose
 
-**Tools**
+### Tools
 - Visual Studio Code
+- MongoDB Atlas
 - Postman
 - Git and GitHub
+- Render
 
 ## Features
 
@@ -32,109 +39,116 @@ The application allows users to create, view, update and delete tasks. It also p
 - View all tasks.
 - Edit existing tasks.
 - Delete tasks.
-- Set task priority as Low, Medium or High.
-- Track task status as Pending, In Progress or Completed.
+- Set task priorities: Low, Medium, and High.
+- Track task status: Pending, In Progress, and Completed.
 - Set due dates for tasks.
-- Search tasks by title.
-- Filter tasks by status and priority.
-- Sort tasks by creation date and due date.
-- View dashboard task statistics.
+- Search and filter tasks.
+- View task statistics.
+- Responsive and user-friendly dashboard.
 
 ## Project Structure
 
 ```text
 TaskNest/
+│
 ├── backend/
 │   ├── config/
 │   ├── controllers/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
-│   ├── server.js
-│   └── package.json
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
 │
 ├── frontend/
 │   ├── src/
-│   └── package.json
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── App.css
+│   ├── package.json
+│   └── index.html
 │
 ├── postman-collection/
+│
 └── README.md
 ```
 
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Welcome message |
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks` | Get all tasks |
+| GET | `/api/tasks/:id` | Get a single task |
+| PATCH | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+| GET | `/api/tasks/stats` | Get task statistics |
+
+### Query Parameters
+
+- `status` – Filter tasks by status.
+- `priority` – Filter tasks by priority.
+- `search` – Search tasks by title.
+- `sort` – Sort tasks by creation date or due date.
+
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/darshinikcet/TaskNest.git
 ```
 
-### 2. Open the project
+### 2. Navigate to the Project
 
 ```bash
 cd TaskNest
 ```
 
-### 3. Install backend dependencies
+### 3. Backend Setup
 
 ```bash
 cd backend
 npm install
 ```
 
-### 4. Configure environment variables
-
-Create a `.env` file inside the backend folder.
+Create a `.env` file inside the backend folder:
 
 ```env
 PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/tasknest_db
+MONGO_URI=your_mongodb_connection_string
 ```
 
-Make sure MongoDB is running.
-
-### 5. Start the backend
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-Backend URL: `http://localhost:5000`
+The backend runs at:
 
-### 6. Install frontend dependencies
+`http://localhost:5000`
 
-Open another terminal.
+### 4. Frontend Setup
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
-```
-
-### 7. Start the frontend
-
-```bash
 npm run dev
 ```
 
-Open the local URL displayed in the terminal, usually `http://localhost:5173`.
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | / | Check API |
-| POST | /api/tasks | Create a task |
-| GET | /api/tasks | Get all tasks |
-| GET | /api/tasks/:id | Get a single task |
-| PATCH | /api/tasks/:id | Update a task |
-| DELETE | /api/tasks/:id | Delete a task |
-| GET | /api/tasks/stats | Get task statistics |
+Open the local URL provided by Vite in your browser.
 
 ## Database
 
-TaskNest uses MongoDB to store task information.
+TaskNest uses MongoDB Atlas to store task information.
 
 Each task contains:
+
 - Title
 - Description
 - Status
@@ -143,10 +157,34 @@ Each task contains:
 - Created At
 - Updated At
 
-## Testing
+## API Testing
 
-The backend API endpoints are tested using Postman.
+The backend API was tested using Postman.
+
+The `postman-collection` folder contains the saved API request files used for testing CRUD operations and task statistics.
+
+## Deployment
+
+- Frontend: Render Static Site
+- Backend: Render Web Service
+- Database: MongoDB Atlas
+
+## Future Enhancements
+
+- User authentication and login.
+- Task categories.
+- Task reminders.
+- Pagination.
+- Improved dashboard analytics.
 
 ## Author
 
-Developed as a student project using the MERN-related technologies React, Node.js, Express.js and MongoDB.
+**Dharshini**
+
+Third Year – Artificial Intelligence and Data Science
+
+Kamaraj College of Engineering and Technology
+
+## Conclusion
+
+TaskNest provides a simple way for students to manage their daily activities and stay organized. This project helped me gain practical knowledge of React, Node.js, Express.js, MongoDB, REST APIs, and full-stack application deployment.
